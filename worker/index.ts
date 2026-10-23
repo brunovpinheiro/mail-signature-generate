@@ -28,6 +28,20 @@ const routes: Array<{ pattern: RegExp; handler: VercelHandler; parseBody?: boole
   { pattern: /^\/api\/webhooks\/resend$/, handler: resendWebhook, parseBody: false },
 ]
 
+/**
+ * O domínio chega por um Worker ponte em outra conta (cloudflare/ponte), e aí o
+ * cf-connecting-ip é o da ponte. Ela manda o IP real em x-forwarded-for, que só
+ * vale junto com o segredo compartilhado; sem isso, o limite de consultas por
+ * IP seria um só para todos os usuários.
+ */
+function getClientIp(request: Request): string | null {
+  const ponteSecret = process.env.PONTE_SECRET
+  if (ponteSecret && request.headers.get('x-ponte-secret') === ponteSecret) {
+    return request.headers.get('x-forwarded-for')
+  }
+  return request.headers.get('cf-connecting-ip')
+}
+
 export default {
   async fetch(request, _env, ctx) {
     const { pathname } = new URL(request.url)
@@ -38,7 +52,7 @@ export default {
       const params = Object.fromEntries(
         Object.entries(match.groups ?? {}).map(([key, value]) => [key, decodeURIComponent(value)])
       )
-      return runVercelHandler(handler, request, ctx, { params, parseBody })
+      return runVercelHandler(handler, request, ctx, { params, parseBody, clientIp: getClientIp(request) })
     }
 
     return Response.json({ error: 'Not found' }, { status: 404 })

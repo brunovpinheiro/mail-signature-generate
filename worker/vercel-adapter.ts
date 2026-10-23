@@ -8,6 +8,8 @@ type Options = {
   params?: Record<string, string>
   /** `false` equivale a `config.api.bodyParser = false`: o handler lê o corpo bruto em stream. */
   parseBody?: boolean
+  /** IP do cliente, entregue aos handlers em `x-forwarded-for`, como na Vercel. */
+  clientIp?: string | null
 }
 
 /**
@@ -15,13 +17,13 @@ type Options = {
  *
  * Cobre só o que os handlers de api/ usam: method, headers, query, body (com o
  * mesmo parse da Vercel), o corpo bruto via `req.on('data')` e
- * `res.status().json()`. O IP do cliente vai em `x-forwarded-for`, como na Vercel.
+ * `res.status().json()`.
  */
 export async function runVercelHandler(
   handler: VercelHandler,
   request: Request,
   ctx: ExecutionContext,
-  { params = {}, parseBody = true }: Options = {}
+  { params = {}, parseBody = true, clientIp }: Options = {}
 ): Promise<Response> {
   const url = new URL(request.url)
   const raw = request.method === 'GET' || request.method === 'HEAD' ? '' : await request.text()
@@ -30,8 +32,8 @@ export async function runVercelHandler(
   request.headers.forEach((value, key) => {
     headers[key] = value
   })
-  const ip = request.headers.get('cf-connecting-ip')
-  if (ip) headers['x-forwarded-for'] = ip
+  delete headers['x-forwarded-for']
+  if (clientIp) headers['x-forwarded-for'] = clientIp
 
   const query: Record<string, string | string[]> = {}
   for (const key of new Set(url.searchParams.keys())) {
