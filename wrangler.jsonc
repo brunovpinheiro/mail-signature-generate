@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gerador-assinatura",
+  "account_id": "a87b47698d25d9116db468b26aa83be9",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-19",
+  // node:crypto e Buffer nos handlers; process.env com os segredos e vars.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // O cron da Vercel (toda segunda às 12h UTC) segue ativo até a troca do
+  // domínio. Ligar aqui ("0 12 * * 1") só nessa hora, senão o resumo semanal
+  // chega em dobro aos gestores.
+  "triggers": { "crons": [] },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_URL": "https://gerador-assinatura.bruno-87b.workers.dev"
+  }
+  // Segredos (wrangler secret put): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+  // RESEND_API_KEY, RESEND_WEBHOOK_SECRET, ADMIN_PASSWORD, ADMIN_JWT_SECRET,
+  // CRON_SECRET, COMPANY_APPROVERS.
+}
