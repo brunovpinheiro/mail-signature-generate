@@ -12,8 +12,8 @@ import { runVercelHandler, type VercelHandler } from './vercel-adapter.js'
 /**
  * Worker do gerador de assinaturas. Os arquivos de dist/ saem direto do
  * binding de assets (com fallback para o index.html do SPA); só /api/* chega
- * aqui (`run_worker_first` no wrangler.jsonc). Os handlers de api/ são os
- * mesmos da Vercel, rodando pelo adaptador.
+ * aqui (`run_worker_first` no wrangler.jsonc). Os handlers de api/
+ * usam a assinatura do @vercel/node e rodam pelo adaptador.
  */
 const routes: Array<{ pattern: RegExp; handler: VercelHandler; parseBody?: boolean }> = [
   { pattern: /^\/api\/requests$/, handler: requests },
@@ -58,7 +58,7 @@ export default {
     return Response.json({ error: 'Not found' }, { status: 404 })
   },
 
-  // Substitui o cron da Vercel: chama a mesma rota, com o CRON_SECRET que ela confere.
+  // Resumo semanal (triggers.crons no wrangler.jsonc): chama a rota com o CRON_SECRET que ela confere.
   async scheduled(_controller, _env, ctx) {
     const cronSecret = process.env.CRON_SECRET
     const request = new Request('https://worker.internal/api/cron/weekly-digest', {

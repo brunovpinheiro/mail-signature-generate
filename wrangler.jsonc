@@ -11,10 +11,9 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  // O cron da Vercel (toda segunda às 12h UTC) segue ativo enquanto o projeto
-  // de lá estiver no ar. Ligar aqui ("0 12 * * 1") só quando ele sair, senão o
-  // resumo semanal chega em dobro aos gestores.
-  "triggers": { "crons": [] },
+  // Resumo semanal aos gestores: toda segunda às 12h UTC (9h de Brasília).
+  // Use MON, e não 1: na Cloudflare o dia 1 da semana é domingo.
+  "triggers": { "crons": ["0 12 * * MON"] },
   "observability": { "enabled": true },
   "vars": {
     "APP_URL": "https://assinaturas.taclashopping.com.br"

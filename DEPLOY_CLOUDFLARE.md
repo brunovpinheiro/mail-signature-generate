@@ -4,7 +4,7 @@ O app roda num Worker (`gerador-assinatura`, conta `Bruno@podiapp.com.br's Accou
 continua no Supabase (projeto `xyysrfidbbrwbkstnaci`).
 
 - **URL:** https://assinaturas.taclashopping.com.br (pela ponte) e
-  https://gerador-assinatura.bruno-87b.workers.dev
+  https://gerador-assinatura.taclalabs.workers.dev
 - **Frontend:** `dist/` servido pelo binding de assets, com fallback para o `index.html` do SPA.
   O `Cache-Control` imutável de `/assets/*` vem de `public/_headers`.
 - **API:** só `/api/*` chega ao Worker (`run_worker_first`). `worker/index.ts` roteia para os
@@ -57,23 +57,19 @@ XDG_CONFIG_HOME=$HOME/.config/cloudflare-podi npx wrangler deploy --config cloud
 Para trocar o segredo, rode `wrangler secret put PONTE_SECRET` nos dois Workers. Na ponte, use
 o mesmo `XDG_CONFIG_HOME` e `--config`.
 
-A troca foi feita em 23/10/2026. O CNAME antigo, que apontava para a Vercel, foi apagado, e o
+A troca foi feita em 23/10/2026. O CNAME antigo foi apagado, e o
 backup da zona está em `~/Documents/tacla-assinaturas-backup-dns/backup-20261022.bind`. O
 webhook do Resend aponta para `https://assinaturas.taclashopping.com.br/api/webhooks/resend`.
 
 ## Cron
 
-O resumo semanal (`/api/cron/weekly-digest`) tem um handler `scheduled` no Worker, mas ele está
-desligado (`"crons": []`). O cron da Vercel continua ativo enquanto o projeto de lá estiver no
-ar, porque ligar os dois mandaria o resumo em dobro. Quando a Vercel sair, ligue
-`"0 12 * * 1"` no `wrangler.jsonc`.
+O resumo semanal (`/api/cron/weekly-digest`) sai toda segunda às 12h UTC (9h de Brasília), pelo
+handler `scheduled` do Worker. O agendamento é `"0 12 * * MON"`, no `wrangler.jsonc`. Use `MON`, e
+não `1`: na Cloudflare o dia 1 da semana é domingo.
 
 ## Rollback
 
-- **Código:** `npx wrangler deployments list` e `npx wrangler rollback <version-id>`.
-- **Domínio:** remova o Custom Domain da ponte, recrie o CNAME `assinaturas` →
-  `776d4acb1555f789.vercel-dns-017.com` (sem proxy) na zona e volte o webhook do Resend para
-  `https://project-jtvjn.vercel.app/api/webhooks/resend`.
+`npx wrangler deployments list` e `npx wrangler rollback <version-id>`.
 
-O projeto `gerador-assinatura` na Vercel continua no ar. Os links dos e-mails enviados antes da
-troca apontam para `project-jtvjn.vercel.app`.
+O projeto antigo na Vercel foi excluído em 22/12/2026, então não há mais como voltar o domínio
+para lá. Os links dos e-mails enviados antes de 23/10/2026 apontavam para ele e não abrem mais.

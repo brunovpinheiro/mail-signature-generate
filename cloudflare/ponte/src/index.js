@@ -2,7 +2,7 @@
 // app (Worker `gerador-assinatura`) na conta podiapp; a Cloudflare só liga domínio a Worker da
 // mesma conta. Este Worker, na PODI, atende assinaturas.taclashopping.com.br e repassa cada
 // pedido para o app no workers.dev.
-const APP = 'https://gerador-assinatura.bruno-87b.workers.dev'
+const APP = 'https://gerador-assinatura.taclalabs.workers.dev'
 
 export default {
   async fetch(request, env) {
