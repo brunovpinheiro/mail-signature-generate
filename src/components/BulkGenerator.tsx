@@ -9,7 +9,7 @@ import { useBulkGenerator } from "@/hooks/useBulkGenerator";
 import { DEFAULT_TEMPLATE_ID, getTemplateById } from "@/lib/templates";
 import { COMPANY_DOMAINS, getCompanyByEmail, getCompanyByDomain } from "@/lib/company-domains";
 import { submitRequest } from "@/lib/api";
-import { useRequester } from "@/context/RequesterContext";
+import { useRequester } from "@/context/requester";
 import { Upload, FileDown, Loader2, Trash2, AlertCircle, Send, CheckCircle2, Mail } from "lucide-react";
 import { toast } from "sonner";
 

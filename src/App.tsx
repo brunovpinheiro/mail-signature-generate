@@ -14,7 +14,8 @@ import { AdminRequestDetail } from "@/components/AdminRequestDetail";
 import { DevPreview } from "@/components/DevPreview";
 import { MyRequestsPanel, type SignatureSource } from "@/components/MyRequestsPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RequesterProvider, useRequester } from "@/context/RequesterContext";
+import { RequesterProvider } from "@/context/RequesterContext";
+import { useRequester } from "@/context/requester";
 import { useSignatureEditor } from "@/hooks/useSignatureEditor";
 import { useExport } from "@/hooks/useExport";
 import { submitRequest } from "@/lib/api";
@@ -141,7 +142,7 @@ function MainApp() {
 // ── Painel admin ──────────────────────────────────────────────────────────────
 function AdminApp() {
 	const [token, setToken] = useState<string | null>(() => sessionStorage.getItem("admin_token"));
-	function handleLogin(newToken: string, _domain: string) {
+	function handleLogin(newToken: string) {
 		setToken(newToken);
 	}
 

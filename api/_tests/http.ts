@@ -2,6 +2,20 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 type Handler = (req: VercelRequest, res: VercelResponse) => unknown
 
+/** Campos das respostas da API que os testes conferem. */
+export interface ResponseBody {
+  requestId: string
+  type: string
+  status: string
+  signatureItems: unknown
+  requests: Array<{
+    id: string
+    status: 'awaiting_approval' | 'approved' | 'rejected' | 'expired'
+    relation: string
+    itemCount: number
+  }>
+}
+
 let ipCounter = 0
 
 /** IP diferente a cada chamada, para o limite de consultas não vazar entre testes. */
@@ -18,7 +32,7 @@ export async function callHandler(
     body?: unknown
     headers?: Record<string, string>
   } = {}
-): Promise<{ status: number; body: any }> {
+): Promise<{ status: number; body: ResponseBody }> {
   const req = {
     method: init.method ?? 'GET',
     query: init.query ?? {},
@@ -26,14 +40,14 @@ export async function callHandler(
     headers: { 'x-forwarded-for': uniqueIp(), ...init.headers },
   } as unknown as VercelRequest
 
-  const result = { status: 200, body: undefined as any }
+  const result = { status: 200, body: undefined as unknown as ResponseBody }
   const res = {
     status(code: number) {
       result.status = code
       return res
     },
     json(payload: unknown) {
-      result.body = payload
+      result.body = payload as ResponseBody
       return res
     },
   } as unknown as VercelResponse
