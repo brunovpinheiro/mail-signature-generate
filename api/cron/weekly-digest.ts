@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { supabase } from '../_lib/supabase.js'
-import { getApproversForDomain, getCompanyApprovers } from '../_lib/approvers.js'
+import { getApproversForDomain } from '../_lib/approvers.js'
 import { sendWeeklyDigestEmail } from '../_lib/email.js'
 import { getCompanyNameByDomain } from '../_lib/company-domains.js'
 
@@ -42,7 +42,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Para cada domínio com pendências, notifica os gestores
     let totalSent = 0
-    const knownDomains = Object.keys(getCompanyApprovers())
 
     for (const [domain, count] of Object.entries(countByDomain)) {
       const approvers = getApproversForDomain(domain)

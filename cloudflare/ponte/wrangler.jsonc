@@ -1,0 +1,13 @@
+{
+  // Publicado na conta PODI Cloudflare (onde está a zona taclashopping.com.br), não na podiapp.
+  // Deploy: ver DEPLOY_CLOUDFLARE.md, seção "Domínio".
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "gerador-assinatura-ponte",
+  "account_id": "87b5a048eac554beb927234553e2e23b",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-19",
+  "workers_dev": false,
+  "routes": [{ "pattern": "assinaturas.taclashopping.com.br", "custom_domain": true }],
+  "observability": { "enabled": true }
+  // Segredo: PONTE_SECRET, o mesmo do Worker gerador-assinatura.
+}

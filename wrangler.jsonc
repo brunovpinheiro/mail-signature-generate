@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gerador-assinatura",
+  "account_id": "a87b47698d25d9116db468b26aa83be9",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-19",
+  // node:crypto e Buffer nos handlers; process.env com os segredos e vars.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Resumo semanal aos gestores: toda segunda às 12h UTC (9h de Brasília).
+  // Use MON, e não 1: na Cloudflare o dia 1 da semana é domingo.
+  "triggers": { "crons": ["0 12 * * MON"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_URL": "https://assinaturas.taclashopping.com.br"
+  }
+  // Segredos (wrangler secret put): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+  // RESEND_API_KEY, RESEND_WEBHOOK_SECRET, ADMIN_PASSWORD, ADMIN_JWT_SECRET,
+  // CRON_SECRET, COMPANY_APPROVERS, PONTE_SECRET (o mesmo da ponte).
+}
